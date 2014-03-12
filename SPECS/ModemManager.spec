@@ -2,12 +2,12 @@
 %global glib2_version 2.32
 %global systemd_dir %{_prefix}/lib/systemd/system
 
-%global hardened_build 1
+%global _hardened_build 1
 
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.1.0
-Release: 3%{snapshot}%{?dist}
+Release: 6%{snapshot}%{?dist}
 #
 # Source from git://anongit.freedesktop.org/ModemManager/ModemManager
 # tarball built with:
@@ -165,6 +165,15 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Wed Mar 12 2014 Dan Williams <dcbw@redhat.com> - 1.1.0-6.git20130913
+- Fix hardened build (rh #1065046)
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.1.0-5.git20130913
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.1.0-4.git20130913
+- Mass rebuild 2013-12-27
+
 * Fri Oct 11 2013 Dan Williams <dcbw@redhat.com> - 1.1.0-3.git20130913
 - Main RPM requires ModemManager-glib
 - Vala RPM does not require main ModemManager RPM
