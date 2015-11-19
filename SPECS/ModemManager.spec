@@ -7,7 +7,7 @@
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.1.0
-Release: 6%{snapshot}%{?dist}
+Release: 8%{snapshot}%{?dist}
 #
 # Source from git://anongit.freedesktop.org/ModemManager/ModemManager
 # tarball built with:
@@ -33,6 +33,8 @@ BuildRequires: gobject-introspection-devel >= 0.10.3
 BuildRequires: vala-tools vala-devel
 
 Patch0: buildsys-hates-openpty.patch
+Patch1: rh1200958-fix-MODEM_STATE_IS_INTERMEDIATE-macro.patch
+Patch2: rh1251954-ignore-unconnected-rfcomm.patch
 
 %description
 The ModemManager service manages WWAN modems and provides a consistent API for
@@ -81,6 +83,8 @@ Vala bindings for ModemManager
 %prep
 %setup -q
 %patch0 -p1 -b .pty
+%patch1 -p1 -b .rh1200958-fix-MODEM_STATE_IS_INTERMEDIATE-macro
+%patch2 -p1 -b .rh1251954-ignore-unconnected-rfcomm
 
 %build
 
@@ -165,6 +169,12 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Thu Aug 13 2015 Lubomir Rintel <lrintel@redhat.com> - 1.1.0-8.git20130913
+- rfcomm: don't open the ttys until NetworkManager connects them (rh #1251954)
+
+* Thu Jul  9 2015 Jiří Klimeš <jklimes@redhat.com> - 1.1.0-7.git20130913
+- iface-modem: fix MODEM_STATE_IS_INTERMEDIATE macro (rh #1200958)
+
 * Wed Mar 12 2014 Dan Williams <dcbw@redhat.com> - 1.1.0-6.git20130913
 - Fix hardened build (rh #1065046)
 
