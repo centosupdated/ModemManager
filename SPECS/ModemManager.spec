@@ -1,4 +1,3 @@
-%global snapshot .git20130913
 %global glib2_version 2.32
 %global systemd_dir %{_prefix}/lib/systemd/system
 
@@ -6,35 +5,38 @@
 
 Summary: Mobile broadband modem management service
 Name: ModemManager
-Version: 1.1.0
-Release: 8%{snapshot}%{?dist}
-#
-# Source from git://anongit.freedesktop.org/ModemManager/ModemManager
-# tarball built with:
-#    ./autogen.sh --prefix=/usr --sysconfdir=/etc --localstatedir=/var
-#    make distcheck
-#
-Source: %{name}-%{version}%{snapshot}.tar.xz
+Version: 1.6.0
+Release: 2%{?dist}
+Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
+Patch0: 0001-Revert-build-bump-required-gettext-version-to-0.19.3.patch
+
 License: GPLv2+
 Group: System Environment/Base
 
-URL: http://www.gnome.org/projects/NetworkManager/
-BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)
+URL: http://www.freedesktop.org/wiki/Software/ModemManager/
 Requires: glib2 >= %{glib2_version}
+# For mbim-proxy and qmi-proxy
+Requires: libmbim-utils
+Requires: libqmi-utils
 Requires: %{name}-glib%{?_isa} = %{version}-%{release}
+
+Requires(post): systemd
+Requires(postun): systemd
+Requires(preun): systemd
+
 BuildRequires: glib2-devel >= %{glib2_version}
 BuildRequires: libgudev1-devel >= 143
 BuildRequires: automake autoconf intltool libtool
 BuildRequires: intltool
 BuildRequires: libxslt gtk-doc
-BuildRequires: libqmi-devel >= 1.6
-BuildRequires: libmbim-devel >= 1.5
-BuildRequires: gobject-introspection-devel >= 0.10.3
+BuildRequires: libqmi-devel >= 1.16.0
+BuildRequires: libmbim-devel >= 1.14.0
+BuildRequires: gobject-introspection-devel >= 1.38
 BuildRequires: vala-tools vala-devel
+BuildRequires: dbus
+BuildRequires: systemd-devel
 
-Patch0: buildsys-hates-openpty.patch
-Patch1: rh1200958-fix-MODEM_STATE_IS_INTERMEDIATE-macro.patch
-Patch2: rh1251954-ignore-unconnected-rfcomm.patch
+%global __provides_exclude ^libmm-plugin-
 
 %description
 The ModemManager service manages WWAN modems and provides a consistent API for
@@ -62,6 +64,7 @@ functionality from applications that use glib.
 %package glib-devel
 Summary: Libraries and headers for adding ModemManager support to applications that use glib.
 Group: Development/Libraries
+Requires: %{name}%{?_isa} = %{version}-%{release}
 Requires: %{name}-devel%{?_isa} = %{version}-%{release}
 Requires: %{name}-glib%{?_isa} = %{version}-%{release}
 Requires: glib2-devel >= %{glib2_version}
@@ -82,18 +85,17 @@ Vala bindings for ModemManager
 
 %prep
 %setup -q
-%patch0 -p1 -b .pty
-%patch1 -p1 -b .rh1200958-fix-MODEM_STATE_IS_INTERMEDIATE-macro
-%patch2 -p1 -b .rh1251954-ignore-unconnected-rfcomm
+%patch0 -p1
 
 %build
-
+intltoolize --force
 autoreconf -i --force
 intltoolize --force
 %configure \
-	--enable-more-warnings=error \
+	--with-suspend-resume=systemd \
+	--enable-more-warnings=no \
 	--with-udev-base-dir=%{_prefix}/lib/udev \
-	--enable-gtk-doc=yes \
+	--enable-gtk-doc \
 	--with-qmi=yes \
 	--with-mbim=yes \
 	--disable-static \
@@ -106,10 +108,12 @@ make %{?_smp_mflags}
 make check
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=%{buildroot}
 
-rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
-rm -f $RPM_BUILD_ROOT%{_libdir}/%{name}/*.la
+rm -f %{buildroot}%{_libdir}/*.la
+rm -f %{buildroot}%{_libdir}/%{name}/*.la
+
+%find_lang %{name}
 
 %post
 touch --no-create %{_datadir}/icons/hicolor &>/dev/null || :
@@ -132,7 +136,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %post	glib -p /sbin/ldconfig
 %postun	glib -p /sbin/ldconfig
 
-%files
+%files -f %{name}.lang
 %doc COPYING README
 %{_sysconfdir}/dbus-1/system.d/org.freedesktop.ModemManager1.conf
 %{_datadir}/dbus-1/system-services/org.freedesktop.ModemManager1.service
@@ -144,6 +148,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/dbus-1/interfaces/*.xml
 %{systemd_dir}/ModemManager.service
 %{_datadir}/icons/hicolor/22x22/apps/*.png
+%{_datadir}/bash-completion
 %{_mandir}/man8/*
 
 %files devel
@@ -169,6 +174,15 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Tue Jul 26 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-2
+- Disallow mixing different ModemManager and libmm-glib versions (rh #1352041)
+
+* Tue Jul 26 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-1
+- Update to the 1.6 release
+
+* Fri Jul 08 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-0.1.rc4
+- Update to a 1.6 snapshot
+
 * Thu Aug 13 2015 Lubomir Rintel <lrintel@redhat.com> - 1.1.0-8.git20130913
 - rfcomm: don't open the ttys until NetworkManager connects them (rh #1251954)
 
