@@ -1,12 +1,11 @@
 %global glib2_version 2.32
-%global systemd_dir %{_prefix}/lib/systemd/system
 
 %global _hardened_build 1
 
 Summary: Mobile broadband modem management service
 Name: ModemManager
-Version: 1.6.0
-Release: 2%{?dist}
+Version: 1.6.10
+Release: 1%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: 0001-Revert-build-bump-required-gettext-version-to-0.19.3.patch
 
@@ -145,8 +144,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %dir %{_libdir}/%{name}
 %attr(0755,root,root) %{_libdir}/%{name}/*.so*
 %{_udevrulesdir}/*
-%{_datadir}/dbus-1/interfaces/*.xml
-%{systemd_dir}/ModemManager.service
+%{_unitdir}/ModemManager.service
 %{_datadir}/icons/hicolor/22x22/apps/*.png
 %{_datadir}/bash-completion
 %{_mandir}/man8/*
@@ -156,6 +154,7 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %dir %{_datadir}/gtk-doc/html/%{name}
 %{_datadir}/gtk-doc/html/%{name}/*
 %{_libdir}/pkgconfig/%{name}.pc
+%{_datadir}/dbus-1/interfaces/*.xml
 
 %files glib
 %{_libdir}/libmm-glib.so.*
@@ -174,13 +173,19 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
-* Tue Jul 26 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-2
+* Tue Oct 24 2017 Lubomir Rintel <lrintel@redhat.com> - 1.6.10-1
+- Update to 1.6.10 release (rh #1483051)
+
+* Tue Aug 29 2017 Lubomir Rintel <lrintel@redhat.com> - 1.6.8-1
+- Update to 1.6.8 release (rh #1483051)
+
+* Tue Jul 26 2016 Lubomir Rintel <lrintel@redhat.com> - 1.6.0-2
 - Disallow mixing different ModemManager and libmm-glib versions (rh #1352041)
 
-* Tue Jul 26 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-1
+* Tue Jul 26 2016 Lubomir Rintel <lrintel@redhat.com> - 1.6.0-1
 - Update to the 1.6 release
 
-* Fri Jul 08 2016 Lubomir Rintel <lrintel@tedhat.com> - 1.6.0-0.1.rc4
+* Fri Jul 08 2016 Lubomir Rintel <lrintel@redhat.com> - 1.6.0-0.1.rc4
 - Update to a 1.6 snapshot
 
 * Thu Aug 13 2015 Lubomir Rintel <lrintel@redhat.com> - 1.1.0-8.git20130913
