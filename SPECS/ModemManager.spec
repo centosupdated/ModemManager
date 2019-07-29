@@ -5,9 +5,15 @@
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.6.10
-Release: 1%{?dist}
+Release: 3%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: 0001-Revert-build-bump-required-gettext-version-to-0.19.3.patch
+Patch1: 0001-port-qmi-increase-qmi_device_open-retries.patch
+Patch2: 0001-base-bearer-fix-check-for-cancellation.patch
+Patch3: 0002-bearer-qmi-unsolicited-events-might-not-be-enabled-o.patch
+Patch4: 0003-bearer-qmi-do-not-pass-a-cancellable-to-start_networ.patch
+Patch5: 0004-bearer-qmi-don-t-throw-away-packet-data-handles-on-c.patch
+Patch6: 0001-sierra-do-not-grab-cdc_ether-devices.patch
 
 License: GPLv2+
 Group: System Environment/Base
@@ -85,6 +91,12 @@ Vala bindings for ModemManager
 %prep
 %setup -q
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 %build
 intltoolize --force
@@ -173,6 +185,13 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Tue May 21 2019 Lubomir Rintel <lrintel@redhat.com> - 1.6.10-3
+- Don't grab cdc_ether devices on Sierra QMI modems (rh #1712031)
+
+* Mon May 13 2019 Lubomir Rintel <lrintel@redhat.com> - 1.6.10-2
+- Increase QMI open timeout
+- Fix a race on WDS Start Network cancellation (rh #1676808)
+
 * Tue Oct 24 2017 Lubomir Rintel <lrintel@redhat.com> - 1.6.10-1
 - Update to 1.6.10 release (rh #1483051)
 
