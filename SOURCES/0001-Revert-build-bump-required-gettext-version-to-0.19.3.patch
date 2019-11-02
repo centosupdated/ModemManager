@@ -1,0 +1,27 @@
+From d568355ee4e5e5fc102d6ac7d89fa9f2718c4936 Mon Sep 17 00:00:00 2001
+From: Lubomir Rintel <lkundrak@v3.sk>
+Date: Wed, 22 Jun 2016 15:22:45 +0200
+Subject: [PATCH] Revert "build: bump required gettext version to 0.19.3"
+
+This reverts commit e00fd54a200f97aa5ae44e981da152669521f83c.
+---
+ .gitignore   | 3 ---
+ configure.ac | 2 +-
+ 2 files changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/configure.ac b/configure.ac
+index 1065f08..ad7baba 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -84,7 +84,7 @@ dnl
+ IT_PROG_INTLTOOL([0.40.0])
+ 
+ AM_GNU_GETTEXT([external])
+-AM_GNU_GETTEXT_VERSION([0.19.3])
++AM_GNU_GETTEXT_VERSION([0.17])
+ 
+ GETTEXT_PACKAGE=ModemManager
+ AC_SUBST(GETTEXT_PACKAGE)
+-- 
+2.7.4
+
