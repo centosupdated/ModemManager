@@ -6,20 +6,24 @@
 
 Summary: Mobile broadband modem management service
 Name: ModemManager
-Version: 1.8.0
+Version: 1.10.4
 Release: 1%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
+Patch0: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/commit/fd1a26fc36df.patch#/0001-plugin-ignore-unwanted-net-ports.patch
 License: GPLv2+
 Group: System Environment/Base
 
 URL: http://www.freedesktop.org/wiki/Software/ModemManager/
-Requires: glib2 >= %{glib2_version}
-Requires: libqmi >= %{qmi_version}
-Requires: libmbim >= %{mbim_version}
 # For mbim-proxy and qmi-proxy
 Requires: libmbim-utils
 Requires: libqmi-utils
 Requires: %{name}-glib%{?_isa} = %{version}-%{release}
+
+# Don't allow older versions of these than what we built against,
+# because they add new API w/o versioning it or bumping the SONAME
+Conflicts: glib2%{?_isa} < %{glib2_version}
+Conflicts: libqmi%{?_isa} < %{qmi_version}
+Conflicts: libmbim%{?_isa} < %{mbim_version}
 
 Requires(post): systemd
 Requires(postun): systemd
@@ -29,13 +33,14 @@ BuildRequires: glib2-devel >= 2.36
 BuildRequires: libgudev1-devel >= 143
 BuildRequires: automake autoconf libtool
 BuildRequires: libxslt gtk-doc
-BuildRequires: libqmi-devel >= 1.20.0
-BuildRequires: libmbim-devel >= 1.16.0
+BuildRequires: libqmi-devel >= 1.22.4
+BuildRequires: libmbim-devel >= 1.18.0
 BuildRequires: gobject-introspection-devel >= 1.38
-BuildRequires: vala-tools vala-devel
+BuildRequires: vala
 BuildRequires: dbus
 BuildRequires: systemd-devel >= 209
 BuildRequires: gettext-devel >= 0.19.8
+BuildRequires: dbus-daemon
 
 %global __provides_exclude ^libmm-plugin-
 
@@ -86,6 +91,7 @@ Vala bindings for ModemManager
 
 %prep
 %setup -q
+%patch0 -p1
 
 %build
 # Regenerate configure, because the one that is shipped
@@ -93,6 +99,7 @@ Vala bindings for ModemManager
 autoreconf -i --force
 %configure \
 	--disable-rpath \
+	--disable-silent-rules \
 	--with-systemd-suspend-resume \
 	--with-systemd-journal \
 	--enable-more-warnings=no \
@@ -154,10 +161,12 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_unitdir}/ModemManager.service
 %{_datadir}/icons/hicolor/22x22/apps/*.png
 %{_datadir}/bash-completion
+%{_datadir}/ModemManager
+%{_mandir}/man1/*
 %{_mandir}/man8/*
 
 %files devel
-%{_includedir}/ModemManager/*.h
+%{_includedir}/ModemManager/
 %dir %{_datadir}/gtk-doc/html/%{name}
 %{_datadir}/gtk-doc/html/%{name}/*
 %{_libdir}/pkgconfig/%{name}.pc
@@ -180,6 +189,16 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Wed Jul 10 2019 Lubomir Rintel <lkundrak@v3.sk> - 1.10.4-1
+- Update to 1.10.2 release (rh #1543498)
+
+* Fri Jun 14 2019 Lubomir Rintel <lkundrak@v3.sk> - 1.10.2-1
+- Update to 1.10.2 release (rh #1543498)
+- Don't grab cdc_ether devices on Sierra QMI modems (rh #1712031)
+
+* Mon May 06 2019 Lubomir Rintel <lkundrak@v3.sk> - 1.10.0-1
+- Update to 1.10.0 release
+
 * Sun Jun 03 2018 Lubomir Rintel <lkundrak@v3.sk> - 1.8.0-1
 - Update to 1.8.0 release
 
