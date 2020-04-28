@@ -6,10 +6,11 @@
 
 Summary: Mobile broadband modem management service
 Name: ModemManager
-Version: 1.10.4
-Release: 1%{?dist}
+Version: 1.10.8
+Release: 2%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/commit/fd1a26fc36df.patch#/0001-plugin-ignore-unwanted-net-ports.patch
+Patch1: 0002-port-serial-un-schedule-flash-operation-as-soon-as-i.patch
 License: GPLv2+
 Group: System Environment/Base
 
@@ -40,7 +41,7 @@ BuildRequires: vala
 BuildRequires: dbus
 BuildRequires: systemd-devel >= 209
 BuildRequires: gettext-devel >= 0.19.8
-BuildRequires: dbus-daemon
+BuildRequires: /usr/bin/dbus-daemon
 
 %global __provides_exclude ^libmm-plugin-
 
@@ -92,6 +93,7 @@ Vala bindings for ModemManager
 %prep
 %setup -q
 %patch0 -p1
+%patch1 -p1
 
 %build
 # Regenerate configure, because the one that is shipped
@@ -111,13 +113,13 @@ autoreconf -i --force
 	--with-polkit=no \
 	--with-dist-version=%{version}-%{release}
 
-make %{?_smp_mflags}
+%make_build
 
 %check
 make check
 
 %install
-make install DESTDIR=%{buildroot}
+%make_install
 
 rm -f %{buildroot}%{_libdir}/*.la
 rm -f %{buildroot}%{_libdir}/%{name}/*.la
@@ -135,19 +137,21 @@ touch --no-create %{_datadir}/icons/hicolor &>/dev/null || :
 
 %postun
 %if 0%{?rhel} && 0%{?rhel} <= 7
+/sbin/ldconfig
 if [ $1 -eq 0 ] ; then
     touch --no-create %{_datadir}/icons/hicolor &>/dev/null
     gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 fi
 %endif
-%systemd_postun
+%systemd_postun ModemManager.service
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
 %posttrans
 gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %endif
 
-%ldconfig_scriptlets glib
+%post	glib -p /sbin/ldconfig
+%postun	glib -p /sbin/ldconfig
 
 %files -f %{name}.lang
 %doc COPYING README
@@ -189,6 +193,15 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Fri Feb 14 2020 Antonio Cardace <acardace@redhat.com> - 1.10.8-2
+- Fix race condition when cancelling a flash operation (rh #1758128)
+
+* Fri Nov 29 2019 Lubomir Rintel <lrintel@redhat.com> - 1.10.8-1
+- Update to 1.10.8 release
+
+* Wed Oct 16 2019 Lubomir Rintel <lkundrak@v3.sk> - 1.10.6-1
+- Update to 1.10.6 release
+
 * Wed Jul 10 2019 Lubomir Rintel <lkundrak@v3.sk> - 1.10.4-1
 - Update to 1.10.2 release (rh #1543498)
 
