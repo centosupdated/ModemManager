@@ -5,7 +5,7 @@
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.6.10
-Release: 3%{?dist}
+Release: 4%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: 0001-Revert-build-bump-required-gettext-version-to-0.19.3.patch
 Patch1: 0001-port-qmi-increase-qmi_device_open-retries.patch
@@ -14,6 +14,7 @@ Patch3: 0002-bearer-qmi-unsolicited-events-might-not-be-enabled-o.patch
 Patch4: 0003-bearer-qmi-do-not-pass-a-cancellable-to-start_networ.patch
 Patch5: 0004-bearer-qmi-don-t-throw-away-packet-data-handles-on-c.patch
 Patch6: 0001-sierra-do-not-grab-cdc_ether-devices.patch
+Patch7: 0006-service-set-User-root-so-that-gio-doesn-t-have-to-lo.patch
 
 License: GPLv2+
 Group: System Environment/Base
@@ -97,6 +98,7 @@ Vala bindings for ModemManager
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
+%patch7 -p1
 
 %build
 intltoolize --force
@@ -139,7 +141,7 @@ if [ $1 -eq 0 ] ; then
     touch --no-create %{_datadir}/icons/hicolor &>/dev/null
     gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 fi
-%systemd_postun
+%systemd_postun ModemManager.service
 
 %posttrans
 gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
@@ -185,6 +187,9 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Tue Apr 21 2020 Antonio Cardace <acardace@redhat.com> - 1.6.10-4
+- Prevent gvfsdbus module from reading /etc/passwd  (rh #1588429)
+
 * Tue May 21 2019 Lubomir Rintel <lrintel@redhat.com> - 1.6.10-3
 - Don't grab cdc_ether devices on Sierra QMI modems (rh #1712031)
 
