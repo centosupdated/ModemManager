@@ -7,7 +7,7 @@
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.10.8
-Release: 2%{?dist}
+Release: 3%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/commit/fd1a26fc36df.patch#/0001-plugin-ignore-unwanted-net-ports.patch
 Patch1: 0002-port-serial-un-schedule-flash-operation-as-soon-as-i.patch
@@ -193,6 +193,9 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Wed Feb 24 2021 Beniamino Galvani <bgalvani@redhat.com> - 1.10.8-3
+- Rebuild to fix multilib conflicts (rh #1853161)
+
 * Fri Feb 14 2020 Antonio Cardace <acardace@redhat.com> - 1.10.8-2
 - Fix race condition when cancelling a flash operation (rh #1758128)
 
