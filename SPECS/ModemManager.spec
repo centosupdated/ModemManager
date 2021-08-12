@@ -7,10 +7,11 @@
 Summary: Mobile broadband modem management service
 Name: ModemManager
 Version: 1.10.8
-Release: 3%{?dist}
+Release: 4%{?dist}
 Source: https://www.freedesktop.org/software/ModemManager/%{name}-%{version}.tar.xz
 Patch0: https://gitlab.freedesktop.org/mobile-broadband/ModemManager/commit/fd1a26fc36df.patch#/0001-plugin-ignore-unwanted-net-ports.patch
 Patch1: 0002-port-serial-un-schedule-flash-operation-as-soon-as-i.patch
+Patch2: 0003-modem-simple-don-t-assert-ongoing-connect.patch
 License: GPLv2+
 Group: System Environment/Base
 
@@ -94,6 +95,7 @@ Vala bindings for ModemManager
 %setup -q
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 %build
 # Regenerate configure, because the one that is shipped
@@ -193,6 +195,9 @@ gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
 %{_datadir}/vala/vapi/libmm-glib.*
 
 %changelog
+* Tue Apr 20 2021 Beniamino Galvani <bgalvani@redhat.com> - 1.10.8-4
+- Fix crash when modem goes away during a connection attempt (rh #1936416)
+
 * Wed Feb 24 2021 Beniamino Galvani <bgalvani@redhat.com> - 1.10.8-3
 - Rebuild to fix multilib conflicts (rh #1853161)
 
